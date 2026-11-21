@@ -518,6 +518,13 @@
         "INSERT INTO `jmap_changes` (`mailbox_id`, `object_type`, `object_id`, `thread_id`, `change`)\nSELECT `mailbox_id`, 'email', `id`, COALESCE(`thread_id`, `id`), 'hidden' FROM `messages`\nWHERE `status` = 'template' AND NOT `private_draft` AND `mailbox_id` IS NOT NULL;",
         "UPDATE `messages` SET `private_draft` = true WHERE `status` = 'template';"
       ]
+    },
+    {
+      "name": "0028_imap_expunged_floor.sql",
+      "statements": [
+        "ALTER TABLE `imap_folder_state` ADD `expunged_floor` bigint NOT NULL DEFAULT 0;",
+        "CREATE INDEX `imap_expunged_created_idx` ON `imap_expunged` (`created_at`,`mailbox_id`,`folder_key`,`modseq`);"
+      ]
     }
   ]
 }
