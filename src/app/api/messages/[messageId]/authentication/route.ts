@@ -6,11 +6,7 @@ import { getCurrentUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
 import { getEmailAddress } from "@/lib/email/address";
 import { isOthersDraft } from "@/lib/email/draft-access";
-<<<<<<< HEAD
 import { isIntakeStorageKey, readCloudflareAuthentication, readStoredAuthentication } from "@/lib/email/provider-trace";
-=======
-import { readCloudflareAuthentication, isIntakeStorageKey, readStoredAuthentication } from "@/lib/email/provider-trace";
->>>>>>> 19f08bf (fix(email): keep the intake check import after merging with main's provider trace)
 import { getMailboxAccessLevel } from "@/lib/mailboxes/access";
 import { isOffWorkers } from "@/lib/runtime";
 import type { MessageAuthenticationResponse } from "@/lib/email/authentication-types";
