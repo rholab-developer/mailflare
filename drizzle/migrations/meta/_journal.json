@@ -666,6 +666,20 @@
       "when": 1795027688014,
       "tag": "0103_private_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "6",
+      "when": 1795027689014,
+      "tag": "0104_imap_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "6",
+      "when": 1795027690014,
+      "tag": "0105_imap_expunged_floor",
+      "breakpoints": true
     }
   ]
 }

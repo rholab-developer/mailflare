@@ -11,6 +11,7 @@ import type { RevisionPing, RevisionNotification } from "@/lib/realtime/types";
 export class RealtimeHubRegistry {
 	private readonly sockets = new Map<string, Set<WebSocket>>();
 	private readonly sessionIds = new WeakMap<WebSocket, string>();
+	private readonly listeners = new Map<string, Set<(payload: unknown) => void>>();
 	private env: CloudflareEnv | null = null;
 
 	bindEnv(env: CloudflareEnv) {
@@ -46,6 +47,16 @@ export class RealtimeHubRegistry {
 		});
 	}
 
+	subscribe(userId: string, listener: (payload: unknown) => void): () => void {
+		const set = this.listeners.get(userId) ?? new Set();
+		set.add(listener);
+		this.listeners.set(userId, set);
+		return () => {
+			set.delete(listener);
+			if (set.size === 0 && this.listeners.get(userId) === set) this.listeners.delete(userId);
+		};
+	}
+
 	/** Closes sockets whose session ended or whose account was disabled or deleted, and returns the others. */
 	private async liveSockets(userId: string, sockets: WebSocket[]): Promise<WebSocket[]> {
 		if (sockets.length === 0 || !this.env) return [];
@@ -58,6 +69,13 @@ export class RealtimeHubRegistry {
 	}
 
 	async notify(userId: string, payload: unknown) {
+		for (const listener of [...(this.listeners.get(userId) ?? [])]) {
+			try {
+				listener(payload);
+			} catch (error) {
+				console.error("Realtime listener failed", error);
+			}
+		}
 		const message = JSON.stringify(payload);
 		for (const socket of await this.liveSockets(userId, [...(this.sockets.get(userId) ?? [])])) {
 			try {
